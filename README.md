@@ -1,13 +1,13 @@
 # Elevate Labs ML Internship: Content Recommender & Tabular Preprocessing
 
-Completed during a remote Machine Learning Internship at **Elevate Labs** (January 2025 - July 2025, Skill India / MSME Best Performer Award).
+I completed this work during my Artificial Intelligence and Machine Learning internship at **Elevate Labs** (23 June to 28 July 2025) and received the **Best Performer** award.\n\nThe recommender originally returned the first ten rows of the catalog. Sorting by similarity before taking the top results fixed the ranking. The example below requests five titles so you can inspect the recommendations for a single query.
 
 ## Components
 
-1. **Netflix Content-Based Recommender (`netflix_recommender.py`, dataset: `netflix.csv`)**
+1. **Netflix Content-Based Recommender ([netflix_recommender.py](netflix_recommender.py), dataset: `netflix.csv`)**
    - Loads **`5,967` catalog titles (`13` columns)** from tab-separated [`netflix.csv`](netflix.csv).
    - Cleans text (punctuation stripping, English stopword removal, Snowball stemming), builds TF-IDF features (`ngram_range=(1, 2)`, `max_features=8000`) over `Genres` and `Description`, computes pairwise cosine similarity, and ranks top-10 matches descending (excluding the query title itself).
-2. **Tabular Data Cleaning Workflow (`clean_titanic.py`)**
+2. **Tabular Data Cleaning Workflow ([clean_titanic.py](clean_titanic.py))**
    - Imputes missing numeric `Age` with column median and categorical `Embarked` with mode, removes sparse `Cabin`/ID columns, applies one-hot encoding, and standardizes numeric features using `StandardScaler`.
 
 ## Quickstart & Verification
