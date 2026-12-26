@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elevate Labs · Animesh Shukla</title>
+<style>
+*{box-sizing:border-box}body{--tint:#ffb09d;--ink:#501929;background:#f6f5ee;color:#171714;margin:0;font:16px/1.52 Arial,sans-serif}
+header{background:var(--tint);color:var(--ink)}.wrap{width:min(1150px,90%);margin:auto}
+nav,footer,.flex,.legend,.row{display:flex;justify-content:space-between;align-items:center;gap:14px}
+nav,footer{padding:20px 0;flex-wrap:wrap;font-weight:bold}nav{border-bottom:1px solid}a{color:inherit;text-underline-offset:4px}
+nav b{font-size:23px;letter-spacing:-1px}.top{padding:42px 0;display:grid;grid-template-columns:1.2fr 1fr;align-items:end;gap:5vw}
+small,label,.legend{display:block;font:700 12px/1.45 'Courier New',monospace;text-transform:uppercase;letter-spacing:.09em}
+h1,h2,p,figure{margin:0}h1{font-size:clamp(46px,5.5vw,86px);letter-spacing:-.065em;line-height:.97;margin-top:12px}p{max-width:54ch}header p{font-size:clamp(17px,1.4vw,22px)}
+main{padding:40px 0;display:grid;grid-template-columns:1.6fr 1fr;gap:4vw;align-items:start}
+h2{font-size:clamp(26px,2.4vw,39px);letter-spacing:-.04em;line-height:1.12}figure,aside{display:grid;gap:18px;min-width:0}
+aside{color:white;padding:30px;background:var(--ink);position:relative;overflow:hidden}
+aside small,.big{color:var(--tint)}aside>div+div{border-top:1px solid #ffffff5c;padding-top:18px}
+.big{font-size:clamp(44px,5.1vw,79px);letter-spacing:-.06em;line-height:1.12;display:block;margin:6px 0 12px;font-variant-numeric:tabular-nums}
+button,select{font:inherit;color:inherit;cursor:pointer;background:none}select{padding:13px;border:1px solid;width:100%;display:block;background:#fffef9;font-weight:600;margin-top:7px}
+button{border:0;text-align:left;padding:10px 9px;width:100%}button:hover{background:#0001}button[aria-pressed=true]{background:var(--tint);color:var(--ink)}
+.row{border-top:1px solid #24242433;padding:11px 8px;font-variant-numeric:tabular-nums}.row>span:first-child{flex:1;min-width:0;overflow-wrap:anywhere}.row strong{width:62px;text-align:right}.row small{letter-spacing:0;font-size:11px}
+.track{display:block;width:38%;background:#15151517;height:13px}.track i{background:var(--ink);display:block;height:100%}.double{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+svg{display:block;width:100%;height:auto}footer{border-top:1px solid;font-size:14px}figcaption{font-size:14px;color:#514f47}
+@media(max-width:760px){.top,main{grid-template-columns:100%;gap:24px}.top,main{padding:28px 0}.row{font-size:14px;gap:7px}.track{width:26%}nav b{font-size:19px}nav,footer{font-size:14px}aside{padding:22px}.double{gap:9px}}
+.tool{display:grid;gap:14px;border-top:4px solid var(--ink);background:#fffdf7;padding:22px;min-width:0}.tool input,.tool select{padding:12px;background:white;border:1px solid #799287;color:inherit;width:100%;min-width:0;display:block;margin-top:6px;font:16px Arial}.tool label{min-width:0}.tool button{background:var(--ink);color:white;font-weight:bold;padding:13px;text-align:center}.tool button:hover{color:var(--ink);background:var(--tint)}.tool [role=status]{padding:12px;background:var(--tint);font-weight:bold}.tool div:empty{display:none}aside{position:sticky;top:20px}@media(max-width:760px){aside{position:static}.tool{padding:14px}}</style>
+<header><div class="wrap"><nav><b>Elevate Labs</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Film & series discovery</small><h1>What should play next?</h1></div><p>Search all 5,967 catalog titles and explore the six closest matches to each one. The model compares genre and description text, independent of viewing history.</p></div></div></header>
+<main class="wrap"><figure id="controls"></figure><aside id="results" aria-live="polite"></aside></main>
+<footer class="wrap"><a href="https://github.com/Animesh8979/Lab-Works-Elevate-Works-">View code on GitHub</a><a href="https://github.com/Animesh8979/Lab-Works-Elevate-Works-/blob/main/examples.json">Inspect data</a><a href="https://animesh-shukla.dampchicory512.chatgpt.site/#work">More work</a></footer>
+<script>
+const $=id=>document.getElementById(id)
+const view=$('controls'),card=$('results')
+const comma=n=>n.toLocaleString('en-US')
+const bar=n=>'<span class="track"><i style="width:'+n+'%"></i></span>'
+const select=(id,label,options)=>'<div><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options.map((t,i)=>'<option value="'+i+'">'+t+'</option>').join('')+'</select></div>'
+const stat=(label,value,text)=>'<div><small>'+label+'</small><b class="big">'+value+'</b><p>'+text+'</p></div>'
+let last=0
+async function api(q,out){
+ const seq=++last
+ out.textContent='Checking…'
+ try{
+ const res=await fetch('/api/recommender?'+q)
+ const json=await res.json()
+ if(seq!==last)return
+ if(!res.ok)throw Error(json.error)
+ return json
+ }catch(err){if(seq===last)out.textContent=err.message||'Unable to load results.'}
+}
+
+ const form=document.createElement('form')
+ form.className='tool'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="64" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="neighbors"></div>'
+ view.replaceChildren(form)
+ const out=form.querySelector('[role=status]')
+ let currentQuery=''
+ async function find(q,id=''){
+ const info=await api(new URLSearchParams({q,id}),out)
+ if(!info)return
+ $('pick').replaceChildren();$('neighbors').replaceChildren()
+ if(!info.selected){out.textContent='No matches. Try a shorter title.';card.innerHTML='<h2>Search the catalog</h2><p>Try Dark or Delhi Crime.</p>';return}
+ out.textContent='Showing '+info.results.length+' title matches at most. Pick one to explore.'
+ const picker=document.createElement('select')
+ picker.setAttribute('aria-label','Matching titles')
+ for(const row of info.results)picker.add(new Option(row.title,String(row.id)))
+ if(id)picker.value=id
+ picker.onchange=()=>find(currentQuery,picker.value)
+ $('pick').append(picker)
+ for(const item of info.matches){
+ const line=document.createElement('div');line.className='row'
+ line.innerHTML='<span></span>'+bar(item.score*100)+'<strong>'+item.score.toFixed(3)+'</strong>'
+ line.firstChild.textContent=item.title;$('neighbors').append(line)
+ }
+ card.innerHTML='<small>Closest match</small><h2></h2>'+stat('Cosine similarity',info.matches[0].score.toFixed(3),'The bar shows similarity between TF-IDF vectors for genres and descriptions. A score of 0.3 does not mean a 30% chance of liking a film.')+'<div><b>How it works</b><p>The server searches a precomputed index of six neighbours per title. Only the search term and selected catalog ID are sent. There is no viewing history or user profile.</p></div>'
+ card.querySelector('h2').textContent=info.matches[0].title
+ }
+ form.onsubmit=e=>{e.preventDefault();currentQuery=form.elements.q.value;find(currentQuery)}
+ form.requestSubmit()
+
+</script></html>
