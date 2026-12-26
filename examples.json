@@ -1,0 +1,552 @@
+{
+  "Sacred Games": [
+    {
+      "title": "\u015eubat",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.29
+    },
+    {
+      "title": "The Indian Detective",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Comedies",
+      "similarity": 0.2602
+    },
+    {
+      "title": "Delhi Crime",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2398
+    },
+    {
+      "title": "Hashoter Hatov",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Comedies",
+      "similarity": 0.2339
+    },
+    {
+      "title": "Brotherhood",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2302
+    },
+    {
+      "title": "The Gift",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas, TV Mysteries",
+      "similarity": 0.2269
+    },
+    {
+      "title": "Women Of The Night",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2107
+    },
+    {
+      "title": "The Valhalla Murders",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2049
+    }
+  ],
+  "Stranger Things": [
+    {
+      "title": "Nightflyers",
+      "content_type": "TV Show",
+      "genres": "TV Horror, TV Mysteries, TV Sci-Fi & Fantasy",
+      "similarity": 0.3708
+    },
+    {
+      "title": "Manifest",
+      "content_type": "TV Show",
+      "genres": "TV Dramas, TV Mysteries, TV Sci-Fi & Fantasy",
+      "similarity": 0.3511
+    },
+    {
+      "title": "Hemlock Grove",
+      "content_type": "TV Show",
+      "genres": "TV Horror, TV Mysteries, TV Thrillers",
+      "similarity": 0.3276
+    },
+    {
+      "title": "The 4400",
+      "content_type": "TV Show",
+      "genres": "TV Dramas, TV Mysteries, TV Sci-Fi & Fantasy",
+      "similarity": 0.3238
+    },
+    {
+      "title": "The Mystic River",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Horror, TV Sci-Fi & Fantasy",
+      "similarity": 0.3131
+    },
+    {
+      "title": "The OA",
+      "content_type": "TV Show",
+      "genres": "TV Dramas, TV Mysteries, TV Sci-Fi & Fantasy",
+      "similarity": 0.3103
+    },
+    {
+      "title": "American Horror Story",
+      "content_type": "TV Show",
+      "genres": "TV Horror, TV Mysteries, TV Thrillers",
+      "similarity": 0.3013
+    },
+    {
+      "title": "Chilling Adventures of Sabrina",
+      "content_type": "TV Show",
+      "genres": "TV Horror, TV Mysteries, TV Sci-Fi & Fantasy",
+      "similarity": 0.2971
+    }
+  ],
+  "Narcos": [
+    {
+      "title": "Narcos: Mexico",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, TV Action & Adventure, TV Dramas",
+      "similarity": 0.4649
+    },
+    {
+      "title": "El Chapo",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, Spanish-Language TV Shows, TV Action & Adventure",
+      "similarity": 0.3317
+    },
+    {
+      "title": "El Chema",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, Spanish-Language TV Shows, TV Action & Adventure",
+      "similarity": 0.3104
+    },
+    {
+      "title": "Seis Manos",
+      "content_type": "TV Show",
+      "genres": "Anime Series, Crime TV Shows",
+      "similarity": 0.2936
+    },
+    {
+      "title": "El Cartel",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, Spanish-Language TV Shows",
+      "similarity": 0.2627
+    },
+    {
+      "title": "El final del para\u00edso",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, Spanish-Language TV Shows",
+      "similarity": 0.2618
+    },
+    {
+      "title": "Top Boy",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2616
+    },
+    {
+      "title": "Queen of the South",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, TV Action & Adventure, TV Dramas",
+      "similarity": 0.2605
+    }
+  ],
+  "Delhi Crime": [
+    {
+      "title": "The Search",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, Spanish-Language TV Shows",
+      "similarity": 0.2805
+    },
+    {
+      "title": "The 10 Sins",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas",
+      "similarity": 0.2785
+    },
+    {
+      "title": "Unriddle",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2754
+    },
+    {
+      "title": "Persona",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2721
+    },
+    {
+      "title": "The Good Detective",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2709
+    },
+    {
+      "title": "The Twelve",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2684
+    },
+    {
+      "title": "The Mire",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2665
+    },
+    {
+      "title": "Black Money Love",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2641
+    }
+  ],
+  "Dark": [
+    {
+      "title": "Good Morning, Ver\u00f4nica",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Mysteries",
+      "similarity": 0.2493
+    },
+    {
+      "title": "The Good Detective",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2414
+    },
+    {
+      "title": "Who Killed Sara?",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, Spanish-Language TV Shows",
+      "similarity": 0.2299
+    },
+    {
+      "title": "Mind Game",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2291
+    },
+    {
+      "title": "Safe",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2272
+    },
+    {
+      "title": "Innocent",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2224
+    },
+    {
+      "title": "The Sinner",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, TV Dramas, TV Mysteries",
+      "similarity": 0.2223
+    },
+    {
+      "title": "Abla Fahita: Drama Queen",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Comedies",
+      "similarity": 0.2221
+    }
+  ],
+  "The Crown": [
+    {
+      "title": "Elizabeth and Margaret: Love and Loyalty",
+      "content_type": "Movie",
+      "genres": "Documentaries",
+      "similarity": 0.3273
+    },
+    {
+      "title": "The Queen",
+      "content_type": "Movie",
+      "genres": "Dramas, International Movies",
+      "similarity": 0.3204
+    },
+    {
+      "title": "Land Girls",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2434
+    },
+    {
+      "title": "The A List",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.243
+    },
+    {
+      "title": "Fate: The Winx Saga",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas, TV Sci-Fi & Fantasy",
+      "similarity": 0.2271
+    },
+    {
+      "title": "Jenni Rivera: Mariposa de Barrio",
+      "content_type": "TV Show",
+      "genres": "Spanish-Language TV Shows, TV Dramas",
+      "similarity": 0.2204
+    },
+    {
+      "title": "Downton Abbey",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2188
+    },
+    {
+      "title": "Greenhouse Academy",
+      "content_type": "TV Show",
+      "genres": "Kids' TV, TV Dramas, Teen TV Shows",
+      "similarity": 0.211
+    }
+  ],
+  "Our Planet": [
+    {
+      "title": "Moving Art",
+      "content_type": "TV Show",
+      "genres": "Docuseries, Science & Nature TV",
+      "similarity": 0.4529
+    },
+    {
+      "title": "Night on Earth",
+      "content_type": "TV Show",
+      "genres": "Docuseries, Science & Nature TV",
+      "similarity": 0.4157
+    },
+    {
+      "title": "Babies",
+      "content_type": "TV Show",
+      "genres": "Docuseries, Science & Nature TV",
+      "similarity": 0.3997
+    },
+    {
+      "title": "Edge of the Universe",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Docuseries, Science & Nature TV",
+      "similarity": 0.3869
+    },
+    {
+      "title": "Absurd Planet",
+      "content_type": "TV Show",
+      "genres": "Docuseries, Science & Nature TV, TV Comedies",
+      "similarity": 0.3821
+    },
+    {
+      "title": "72 Dangerous Animals: Asia",
+      "content_type": "TV Show",
+      "genres": "Docuseries, International TV Shows, Science & Nature TV",
+      "similarity": 0.3635
+    },
+    {
+      "title": "Connected",
+      "content_type": "TV Show",
+      "genres": "Docuseries, Science & Nature TV",
+      "similarity": 0.3618
+    },
+    {
+      "title": "Kiss the Ground",
+      "content_type": "Movie",
+      "genres": "Documentaries",
+      "similarity": 0.3504
+    }
+  ],
+  "The Queen's Gambit": [
+    {
+      "title": "Sanju",
+      "content_type": "Movie",
+      "genres": "Dramas, International Movies",
+      "similarity": 0.1977
+    },
+    {
+      "title": "Baxu and the Giants",
+      "content_type": "Movie",
+      "genres": "Dramas, International Movies",
+      "similarity": 0.1891
+    },
+    {
+      "title": "Requiem",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.1768
+    },
+    {
+      "title": "Creating The Queen's Gambit",
+      "content_type": "Movie",
+      "genres": "Documentaries",
+      "similarity": 0.1723
+    },
+    {
+      "title": "You Are My Home",
+      "content_type": "Movie",
+      "genres": "Children & Family Movies, Dramas",
+      "similarity": 0.1671
+    },
+    {
+      "title": "Akulah Balqis",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas",
+      "similarity": 0.1667
+    },
+    {
+      "title": "Girls Hostel",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Comedies, TV Dramas",
+      "similarity": 0.1663
+    },
+    {
+      "title": "Away From Home",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas",
+      "similarity": 0.1603
+    }
+  ],
+  "Lupin": [
+    {
+      "title": "Chosen",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Action & Adventure",
+      "similarity": 0.2805
+    },
+    {
+      "title": "Filinta",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Action & Adventure",
+      "similarity": 0.2789
+    },
+    {
+      "title": "Gotham",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, TV Action & Adventure, TV Dramas",
+      "similarity": 0.2715
+    },
+    {
+      "title": "Monkey Twins",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Action & Adventure",
+      "similarity": 0.26
+    },
+    {
+      "title": "Black",
+      "content_type": "Movie",
+      "genres": "Action & Adventure, International Movies",
+      "similarity": 0.2599
+    },
+    {
+      "title": "Undercover",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Action & Adventure",
+      "similarity": 0.2509
+    },
+    {
+      "title": "The Eagle of El-Se'eed",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Action & Adventure",
+      "similarity": 0.2505
+    },
+    {
+      "title": "Fauda",
+      "content_type": "TV Show",
+      "genres": "Crime TV Shows, International TV Shows, TV Action & Adventure",
+      "similarity": 0.2467
+    }
+  ],
+  "Black Mirror": [
+    {
+      "title": "Creeped Out",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Kids' TV, TV Thrillers",
+      "similarity": 0.2873
+    },
+    {
+      "title": "Til Death Do Us Part",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas, TV Thrillers",
+      "similarity": 0.2799
+    },
+    {
+      "title": "Leila",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2616
+    },
+    {
+      "title": "Holiday Secrets",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas",
+      "similarity": 0.2611
+    },
+    {
+      "title": "Cuckoo",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Comedies",
+      "similarity": 0.2331
+    },
+    {
+      "title": "Osmosis",
+      "content_type": "TV Show",
+      "genres": "International TV Shows, TV Dramas, TV Mysteries",
+      "similarity": 0.2238
+    },
+    {
+      "title": "The A List",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2214
+    },
+    {
+      "title": "Downton Abbey",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, International TV Shows, TV Dramas",
+      "similarity": 0.2094
+    }
+  ],
+  "Peaky Blinders": [
+    {
+      "title": "Criminal: Spain",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2778
+    },
+    {
+      "title": "Criminal: UK",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2667
+    },
+    {
+      "title": "Criminal: Germany",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2588
+    },
+    {
+      "title": "The Frankenstein Chronicles",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2541
+    },
+    {
+      "title": "White Lines",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2448
+    },
+    {
+      "title": "Vexed",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2425
+    },
+    {
+      "title": "Hinterland",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2418
+    },
+    {
+      "title": "The Irregulars",
+      "content_type": "TV Show",
+      "genres": "British TV Shows, Crime TV Shows, International TV Shows",
+      "similarity": 0.2363
+    }
+  ]
+}

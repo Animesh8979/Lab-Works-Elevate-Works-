@@ -46,7 +46,6 @@ class NetflixRecommender:
         self.df = load_netflix_catalog(csv_path)
         self.vectorizer = TfidfVectorizer(stop_words="english", max_features=8000, ngram_range=(1, 2))
         self.tfidf_matrix = self.vectorizer.fit_transform(self.df["soup"])
-        self.similarity = cosine_similarity(self.tfidf_matrix)
         self._exact_index = {k: i for i, k in enumerate(self.df["title_key"]) if k}
         self._clean_index = {k: i for i, k in enumerate(self.df["clean_title"]) if k}
 
@@ -58,7 +57,11 @@ class NetflixRecommender:
         if idx is None:
             raise KeyError(f"Title not found in catalog: {title!r}")
 
-        scores = list(enumerate(self.similarity[idx]))
+        if top_k < 1:
+            return []
+        # Only one query row is needed. Avoid the dense catalog-by-catalog matrix.
+        query = self.tfidf_matrix[idx]
+        scores = list(enumerate(cosine_similarity(query, self.tfidf_matrix)[0]))
         scores.sort(key=lambda pair: float(pair[1]), reverse=True)
         recs: list[dict[str, Any]] = []
         for row_idx, sim in scores:
