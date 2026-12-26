@@ -1,5 +1,5 @@
 export default function run(q,catalog){
- const query=(q.get('q')||'').trim().toLowerCase().slice(0,64)
+ const query=(q.get('q')||'').trim().toLowerCase().slice(0,256)
  if(!query)throw Error('Type a title')
  const names=[]
  for(let i=0;i<catalog.length;i++){

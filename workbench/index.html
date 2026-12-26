@@ -40,8 +40,13 @@ button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(
 .summary>div:nth-of-type(3),.row:nth-of-type(3),#trace .entry:nth-of-type(3),#plot circle:nth-of-type(3){animation-delay:96ms}
 .summary>div:nth-of-type(4),.row:nth-of-type(4),#trace .entry:nth-of-type(4),#plot circle:nth-of-type(4){animation-delay:144ms}
 .summary>div:nth-of-type(5),.row:nth-of-type(5),#trace .entry:nth-of-type(5),#plot circle:nth-of-type(5){animation-delay:192ms}
-.summary>div:nth-of-type(6),.row:nth-of-type(6),#trace .entry:nth-of-type(6),#plot circle:nth-of-type(6){animation-delay:240ms}}</style>
-<header><div class="wrap"><nav><b>Elevate Labs</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Film & series discovery</small><div aria-hidden="true" class="signature"><svg viewBox="0 0 120 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.75"><path d="M4 5H19V31H4ZM27 5H42V31H27ZM50 5H65V31H50Z" pathLength="1" style="--lag:0s"/><path d="M73 5H88V31H73ZM96 5H111V31H96Z" pathLength="1" style="--lag:0.21s"/><path d="M10 36H100" pathLength="1" style="--lag:0.42s"/></svg></div><h1>What should play next?</h1></div><p>Search all 5,967 catalog titles and explore the six closest matches to each one. The model compares genre and description text, independent of viewing history.</p></div></div></header>
+.summary>div:nth-of-type(6),.row:nth-of-type(6),#trace .entry:nth-of-type(6),#plot circle:nth-of-type(6){animation-delay:240ms}}#neighbors>small{margin-bottom:12px}
+#neighbors button.row{color:var(--ink);background:transparent;text-align:left;font-weight:500;min-height:60px;margin:0;padding:12px 6px}
+#neighbors button.row:hover,#neighbors button.row:focus-visible{background:#ffb09d44}
+#neighbors .row>span:first-child{text-decoration:underline;text-underline-offset:4px}
+#neighbors button strong{font-variant-numeric:tabular-nums}
+</style>
+<header><div class="wrap"><nav><b>Elevate Labs</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Film & series discovery</small><div aria-hidden="true" class="signature"><svg viewBox="0 0 120 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.75"><path d="M3 3H116V35H3ZM3 9H116M3 29H116M37 9V29M80 9V29" pathLength="1" style="--lag:0s"/><path d="M54 14L65 19L54 24Z" pathLength="1" style="--lag:0.21s"/><path d="M12 6H20M27 6H35M42 6H50M57 6H65M72 6H80M87 6H95M102 6H110M12 32H20M27 32H35M42 32H50M57 32H65M72 32H80M87 32H95M102 32H110" pathLength="1" style="--lag:0.42s"/></svg></div><h1>What should play next?</h1></div><p>Search all 5,967 catalog titles and explore the six closest matches to each one. The model compares genre and description text, independent of viewing history.</p></div></div></header>
 <main class="wrap"><figure id="controls"></figure><aside id="results" aria-live="polite"></aside></main>
 <footer class="wrap"><a href="https://github.com/Animesh8979/Lab-Works-Elevate-Works-">View code on GitHub</a><a href="https://github.com/Animesh8979/Lab-Works-Elevate-Works-/blob/main/examples.json">Inspect data</a><a href="https://animesh-shukla.dampchicory512.chatgpt.site/#work">More work</a></footer>
 <script>
@@ -66,7 +71,7 @@ async function api(q,out){
 
  const form=document.createElement('form')
  form.className='tool'
- form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="64" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="neighbors"></div>'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="neighbors"></div>'
  view.replaceChildren(form)
  const out=form.querySelector('[role=status]')
  let currentQuery=''
@@ -75,15 +80,24 @@ async function api(q,out){
  if(!info)return
  $('pick').replaceChildren();$('neighbors').replaceChildren()
  if(!info.selected){out.textContent='No matches. Try a shorter title.';card.innerHTML='<h2>Search the catalog</h2><p>Try Dark or Delhi Crime.</p>';return}
- out.textContent='Showing '+info.results.length+' title matches at most. Pick one to explore.'
+ out.textContent=info.results.length===1?'Six titles similar to '+info.selected+'.':'Showing '+info.results.length+' matching titles. Choose one to see its neighbours.'
  const picker=document.createElement('select')
  picker.setAttribute('aria-label','Matching titles')
  for(const row of info.results)picker.add(new Option(row.title,String(row.id)))
  if(id)picker.value=id
  picker.onchange=()=>find(currentQuery,picker.value)
- $('pick').append(picker)
+ if(info.results.length>1)$('pick').append(picker)
+ const instruction=document.createElement('small')
+ instruction.textContent='Select a title to explore its matches'
+ $('neighbors').append(instruction)
  for(const item of info.matches){
- const line=document.createElement('div');line.className='row'
+ const line=document.createElement('button');line.className='row';line.type='button'
+ line.onclick=()=>{
+  form.elements.q.value=item.title
+  currentQuery=item.title
+  find(currentQuery)
+  form.elements.q.focus({preventScroll:true})
+ }
  line.innerHTML='<span></span>'+bar(item.score*100)+'<strong>'+item.score.toFixed(3)+'</strong>'
  line.firstChild.textContent=item.title;$('neighbors').append(line)
  }
