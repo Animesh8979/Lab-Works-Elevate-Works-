@@ -2,14 +2,17 @@
 
 **[Explore rankings](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
-## Run the interactive case study
+## Explore the recommendation graph
 
 Search all 5,967 titles. The server returns six related titles per match from a precomputed TF-IDF index. The Python exporter builds it in blocks of 64 queries and checks three top scores against the single-query implementation. Regenerate the index when the catalog changes.
+
+Use the film, series or mutual filter to explore the six nearest neighbours. A mutual result means each title appears in the other’s top six. The shared genres come from catalog metadata. They explain overlap without claiming to decompose the model’s score. The address bar tracks the current title, so you can share a result. Search accepts accent and punctuation variants.
 
 From the repository root with Node.js 20 or later and the Python dependencies listed below, run
 
 ```sh
 python build_neighbors.py
+node workbench/test.mjs
 node workbench/server.mjs
 ```
 
@@ -19,7 +22,9 @@ Open [localhost:8080](http://127.0.0.1:8080). The UI and API share the same orig
 
 Pick a seed title and inspect its eight closest matches. The [saved results](examples.json) cover eleven starting titles. Run `python export_examples.py` to regenerate the sample after installing the dependencies. Each query now computes one row of cosine scores instead of storing all 35,605,089 pairwise values. A small test checks the ranking against a full matrix.
 
-I completed this work during my Artificial Intelligence and Machine Learning internship at **Elevate Labs** (23 June to 28 July 2025) and received the **Best Performer** award.\n\nThe recommender originally returned the first ten rows of the catalog. Sorting by similarity before taking the top results fixed the ranking. The example below requests five titles so you can inspect the recommendations for a single query.
+I completed this work during my Artificial Intelligence and Machine Learning internship at **Elevate Labs** (23 June to 28 July 2025) and received the **Best Performer** award.
+
+The recommender originally returned the first ten rows of the catalog. Sorting by similarity before taking the top results fixed the ranking. The example below requests five titles so you can inspect the recommendations for a single query.
 
 ## Components
 

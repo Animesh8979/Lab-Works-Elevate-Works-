@@ -1,15 +1,9 @@
 """Compile searchable top-6 predictions. Never create the full dense similarity matrix."""
 from pathlib import Path
 import json
+from catalog_details import enrich, clean
 import numpy as np
 from netflix_recommender import NetflixRecommender
-
-
-def clean(title):
-    try:
-        return title.encode("cp1252").decode("utf-8")
-    except UnicodeError:
-        return title
 
 
 def export(model):
@@ -38,6 +32,6 @@ def export(model):
 
 
 if __name__ == "__main__":
-    result = export(NetflixRecommender())
+    result = enrich(export(NetflixRecommender()), Path(__file__).with_name("netflix.csv"))
     Path("neighbors.json").write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")), encoding="utf8")
     print(len(result), "titles", sum(len(x[1]) for x in result), "neighbors")

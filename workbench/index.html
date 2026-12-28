@@ -45,8 +45,31 @@ button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(
 #neighbors button.row:hover,#neighbors button.row:focus-visible{background:#ffb09d44}
 #neighbors .row>span:first-child{text-decoration:underline;text-underline-offset:4px}
 #neighbors button strong{font-variant-numeric:tabular-nums}
+#neighbors .row{display:grid;grid-template-columns:minmax(0,1fr) minmax(44px,23%) 55px;gap:12px}
+#neighbors .row .track{width:100%;height:7px;border-radius:8px;overflow:hidden}
+#neighbors .row strong{width:auto}
+#neighbors .row span:first-child{text-decoration:none;font-weight:700;font-size:1.07rem}
+#neighbors .row em{display:block;font:400 14px/1.45 Arial;margin-top:3px;color:#625252}
+#neighbors .row em b{font-weight:700;color:#862d3c}
+#neighbors .row:hover{padding-left:10px}
+#trail{display:flex;gap:8px;flex-wrap:wrap}
+#trail button,#trail button:hover{width:auto;font:600 14px/1.4 Arial;padding:6px 10px;border:1px solid #72324044;background:none;color:var(--ink)}
+#trail button:hover{background:var(--tint)}
+#filter{display:flex;gap:8px;flex-wrap:wrap}
+#filter button{flex:1;font-size:14px;width:auto;background:none;color:var(--ink);padding:10px 9px;border-bottom:2px solid #50192933}
+#filter button[aria-pressed=true]{border-color:var(--ink);background:#ffb09d44}
+#filter button:disabled{opacity:.5;cursor:default}
+#results h2,#results p{overflow-wrap:anywhere}
+#results .stub{background:var(--tint);color:var(--ink);padding:18px;display:grid;gap:10px;position:relative}
+.stub .ticket{border-top:1px dashed;padding-top:12px;font:600 14px/1.4 monospace}
+#results button{width:auto;color:white;text-decoration:underline;text-underline-offset:5px;padding:4px 0;font-size:16px}
+#results button:hover{color:var(--tint);background:none}
+#neighbors p{font-size:15px;margin-top:8px}
+#storySeed{color:var(--ink);border:none;font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;line-height:1.12;overflow-wrap:anywhere}
+@media(max-width:760px){footer{flex-wrap:wrap}#neighbors .row{grid-template-columns:minmax(0,1fr) 52px 42px;gap:6px}#neighbors .row span:first-child{font-size:16px}.tool{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
-<header><div class="wrap"><nav><b>Elevate Labs</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Film & series discovery</small><div aria-hidden="true" class="signature"><svg viewBox="0 0 120 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.75"><path d="M3 3H116V35H3ZM3 9H116M3 29H116M37 9V29M80 9V29" pathLength="1" style="--lag:0s"/><path d="M54 14L65 19L54 24Z" pathLength="1" style="--lag:0.21s"/><path d="M12 6H20M27 6H35M42 6H50M57 6H65M72 6H80M87 6H95M102 6H110M12 32H20M27 32H35M42 32H50M57 32H65M72 32H80M87 32H95M102 32H110" pathLength="1" style="--lag:0.42s"/></svg></div><h1>What should play next?</h1></div><p>Search all 5,967 catalog titles and explore the six closest matches to each one. The model compares genre and description text, independent of viewing history.</p></div></div></header>
+<header><div class="wrap"><nav><b>Elevate Labs</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Film & series discovery</small><div aria-hidden="true" class="signature"><svg viewBox="0 0 120 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.75"><path d="M3 3H116V35H3ZM3 9H116M3 29H116M37 9V29M80 9V29" pathLength="1" style="--lag:0s"/><path d="M54 14L65 19L54 24Z" pathLength="1" style="--lag:0.21s"/><path d="M12 6H20M27 6H35M42 6H50M57 6H65M72 6H80M87 6H95M102 6H110M12 32H20M27 32H35M42 32H50M57 32H65M72 32H80M87 32H95M102 32H110" pathLength="1" style="--lag:0.42s"/></svg></div><h1>What should play next?</h1></div><p>Pick a film or series. Follow six connections across 5,967 titles, see which genres overlap and find out if the match works both ways.</p></div></div></header>
 <main class="wrap"><figure id="controls"></figure><aside id="results" aria-live="polite"></aside></main>
 <footer class="wrap"><a href="https://github.com/Animesh8979/Lab-Works-Elevate-Works-">View code on GitHub</a><a href="https://github.com/Animesh8979/Lab-Works-Elevate-Works-/blob/main/examples.json">Inspect data</a><a href="https://animesh-shukla.dampchicory512.chatgpt.site/#work">More work</a></footer>
 <script>
@@ -71,40 +94,75 @@ async function api(q,out){
 
  const form=document.createElement('form')
  form.className='tool'
- form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="neighbors"></div>'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><div id="filter"></div><div id="neighbors"></div>'
  view.replaceChildren(form)
  const out=form.querySelector('[role=status]')
- let currentQuery=''
- async function find(q,id=''){
- const info=await api(new URLSearchParams({q,id}),out)
- if(!info)return
- $('pick').replaceChildren();$('neighbors').replaceChildren()
- if(!info.selected){out.textContent='No matches. Try a shorter title.';card.innerHTML='<h2>Search the catalog</h2><p>Try Dark or Delhi Crime.</p>';return}
- out.textContent=info.results.length===1?'Six titles similar to '+info.selected+'.':'Showing '+info.results.length+' matching titles. Choose one to see its neighbours.'
- const picker=document.createElement('select')
- picker.setAttribute('aria-label','Matching titles')
- for(const row of info.results)picker.add(new Option(row.title,String(row.id)))
- if(id)picker.value=id
- picker.onchange=()=>find(currentQuery,picker.value)
- if(info.results.length>1)$('pick').append(picker)
- const instruction=document.createElement('small')
- instruction.textContent='Select a title to explore its matches'
- $('neighbors').append(instruction)
- for(const item of info.matches){
- const line=document.createElement('button');line.className='row';line.type='button'
- line.onclick=()=>{
-  form.elements.q.value=item.title
-  currentQuery=item.title
-  find(currentQuery)
-  form.elements.q.focus({preventScroll:true})
+ const trail=[]
+ function elem(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
+ function control(text,action){const b=elem('button',text);b.type='button';b.onclick=action;return b}
+ const meta=item=>[item.format,item.year,item.duration].filter(Boolean).join(' · ')
+ async function find(q,id='',remember=true){
+   const info=await api(new URLSearchParams({q,id}),out)
+   if(!info)return
+   for(const name of ['pick','neighbors','filter','storySeed'])$(name).replaceChildren()
+   if(!info.seed){
+     out.textContent='No matches. Try a shorter title.'
+     card.replaceChildren(elem('h2','Search the catalog'),elem('p','Try Dark or Delhi Crime.'))
+     return
+   }
+   const seed=info.seed
+   if(remember && trail.at(-1)?.id!==seed.id){trail.push(seed);if(trail.length>6)trail.shift()}
+   const visit=x=>{form.elements.q.value=x.title;find(x.title,x.id)}
+   $('trail').replaceChildren(...trail.slice(0,-1).map((x,i)=>control(x.title,()=>{trail.splice(i);visit(x)})))
+   if(trail.length>1)$('trail').prepend(elem('small','Revisit'))
+   $('storySeed').textContent=seed.title
+   out.textContent=info.total===1?meta(seed):'Showing '+info.results.length+' of '+info.total+' titles. Choose one below.'
+   if(info.results.length>1){
+     const picker=document.createElement('select')
+     picker.setAttribute('aria-label','Matching titles')
+     for(const x of info.results)picker.add(new Option(x.title+' · '+x.year,String(x.id)))
+     picker.value=String(seed.id)
+     picker.onchange=()=>find(q,picker.value)
+     $('pick').append(picker)
+   }
+   const next=new URL(location.href)
+   next.search=new URLSearchParams({q:seed.title,id:seed.id})
+   history.replaceState(null,'',next)
+   const opts=[['All',()=>true],['Films',x=>x.format==='Movie'],['Series',x=>x.format==='TV Show'],['Mutual',x=>x.mutual]]
+   function draw(index){
+    const matches=info.matches.filter(opts[index][1]),lead=matches[0]
+    Array.from($('filter').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
+    $('neighbors').replaceChildren(elem('small','Explore a match · cosine similarity'))
+    for(const item of matches){
+     const line=control('',()=>visit(item));line.className='row'
+     const label=elem('span',item.title),sub=elem('em',meta(item))
+     if(item.mutual)sub.append(elem('b',' · Mutual'))
+     label.append(sub)
+     const track=elem('span','');track.className='track';track.innerHTML='<i></i>'
+     track.firstChild.style.width=(item.score*100)+'%'
+     line.append(label,track,elem('strong',item.score.toFixed(3)))
+     $('neighbors').append(line)
+    }
+    $('neighbors').append(elem('p','A mutual match means each title ranks in the other’s top six. Filters only narrow these six results.'))
+    card.replaceChildren()
+    if(!lead){card.append(elem('p','No neighbours in this group.'));return}
+    const stub=elem('section','');stub.className='stub'
+    const detail=elem('div',meta(lead));detail.className='ticket'
+    stub.append(elem('h2',lead.title),detail)
+    const stats=elem('div',''),score=elem('b',lead.score.toFixed(3));score.className='big'
+    stats.append(elem('small','Cosine similarity'),score,elem('p','The model compares words and phrases in genres and descriptions. This score measures text overlap.'))
+    const shared=elem('div','')
+    shared.append(elem('small','Genres in common'),elem('p',lead.shared.join(' · ')||'No shared genre labels. The descriptions can still overlap.'))
+    card.append(elem('small','Closest match in view'),stub,stats,shared,control('Explore '+lead.title,()=>visit(lead)))
+   }
+   opts.forEach(([label,test],i)=>{
+     const n=info.matches.filter(test).length,b=control(label+' ('+n+')',()=>draw(i))
+     b.disabled=!n;$('filter').append(b)
+   })
+   draw(0)
  }
- line.innerHTML='<span></span>'+bar(item.score*100)+'<strong>'+item.score.toFixed(3)+'</strong>'
- line.firstChild.textContent=item.title;$('neighbors').append(line)
- }
- card.innerHTML='<small>Closest match</small><h2></h2>'+stat('Cosine similarity',info.matches[0].score.toFixed(3),'The bar shows similarity between TF-IDF vectors for genres and descriptions. A score of 0.3 does not mean a 30% chance of liking a film.')+'<div><b>How it works</b><p>The server searches a precomputed index of six neighbours per title. Only the search term and selected catalog ID are sent. There is no viewing history or user profile.</p></div>'
- card.querySelector('h2').textContent=info.matches[0].title
- }
- form.onsubmit=e=>{e.preventDefault();currentQuery=form.elements.q.value;find(currentQuery)}
- form.requestSubmit()
-
+ form.onsubmit=e=>{e.preventDefault();find(form.elements.q.value)}
+ const initial=new URLSearchParams(location.search)
+ form.elements.q.value=initial.get('q')?.slice(0,256)||'Sacred Games'
+ find(form.elements.q.value,initial.get('id')||'')
 </script></html>
