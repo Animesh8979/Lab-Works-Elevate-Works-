@@ -8,13 +8,21 @@ Search all 5,967 titles. The server returns six related titles per match from a 
 
 Use the film, series or mutual filter to explore the six nearest neighbours. A mutual result means each title appears in the other’s top six. The shared genres come from catalog metadata. They explain overlap without claiming to decompose the model’s score. The address bar tracks the current title, so you can share a result. Search accepts accent and punctuation variants.
 
+### Find a film that fits an evening
+
+Set a time limit of 60, 90, 120, 150 or 180 minutes. [Try a 90-minute search from Roma](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Roma&minutes=90). Direct matches come first. For extra choices, the search follows each neighbour one more step. The weaker of the two similarity scores determines the path score. Duplicate paths compete on that score. Each indirect result names its connecting title. Series and films with unknown running times are excluded.
+
+For a 90-minute limit, the first six neighbours offered at least one film for 3,098 of 5,967 starting titles. The second step raised that to 4,802, an additional 1,704 titles. The catalog-wide test measures coverage. It does not measure viewer satisfaction or current streaming availability.
+
 From the repository root with Node.js 20 or later and the Python dependencies listed below, run
 
 ```sh
 python build_neighbors.py
-node workbench/test.mjs
+node --test workbench/test.mjs workbench/runtime.test.mjs
 node workbench/server.mjs
 ```
+
+The exporter requires the NLTK English stemmer. Missing dependencies stop the build so local tokenization stays consistent with the published index.
 
 Open [localhost:8080](http://127.0.0.1:8080). The UI and API share the same origin.
 

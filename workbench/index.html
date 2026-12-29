@@ -55,6 +55,10 @@ button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(
 #trail{display:flex;gap:8px;flex-wrap:wrap}
 #trail button,#trail button:hover{width:auto;font:600 14px/1.4 Arial;padding:6px 10px;border:1px solid #72324044;background:none;color:var(--ink)}
 #trail button:hover{background:var(--tint)}
+#runtime{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 0;border-block:1px solid #29191440}
+#runtime select{font:inherit;margin:0;width:auto;max-width:100%;background:#fff;flex:1 1 140px}
+#neighbors em,#neighbors span{overflow-wrap:anywhere}
+#neighbors button small{display:block;font-size:11px;letter-spacing:0;line-height:1.5;text-transform:none}
 #filter{display:flex;gap:8px;flex-wrap:wrap}
 #filter button{flex:1;font-size:14px;width:auto;background:none;color:var(--ink);padding:10px 9px;border-bottom:2px solid #50192933}
 #filter button[aria-pressed=true]{border-color:var(--ink);background:#ffb09d44}
@@ -94,7 +98,7 @@ async function api(q,out){
 
  const form=document.createElement('form')
  form.className='tool'
- form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><div id="filter"></div><div id="neighbors"></div>'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">Film up to 3 hours</option></select></label><div id="filter"></div><div id="neighbors"></div>'
  view.replaceChildren(form)
  const out=form.querySelector('[role=status]')
  const trail=[]
@@ -102,10 +106,11 @@ async function api(q,out){
  function control(text,action){const b=elem('button',text);b.type='button';b.onclick=action;return b}
  const meta=item=>[item.format,item.year,item.duration].filter(Boolean).join(' · ')
  async function find(q,id='',remember=true){
-   const info=await api(new URLSearchParams({q,id}),out)
+   const info=await api(new URLSearchParams({q,id,minutes:$('minutes').value}),out)
    if(!info)return
    for(const name of ['pick','neighbors','filter','storySeed'])$(name).replaceChildren()
    if(!info.seed){
+     $('minutes').onchange=()=>find(form.elements.q.value)
      out.textContent='No matches. Try a shorter title.'
      card.replaceChildren(elem('h2','Search the catalog'),elem('p','Try Dark or Delhi Crime.'))
      return
@@ -126,43 +131,52 @@ async function api(q,out){
      $('pick').append(picker)
    }
    const next=new URL(location.href)
-   next.search=new URLSearchParams({q:seed.title,id:seed.id})
+   const params=new URLSearchParams({q:seed.title,id:seed.id})
+   if(info.timed)params.set('minutes',String(info.timed.limit))
+   next.search=params
    history.replaceState(null,'',next)
    const opts=[['All',()=>true],['Films',x=>x.format==='Movie'],['Series',x=>x.format==='TV Show'],['Mutual',x=>x.mutual]]
    function draw(index){
-    const matches=info.matches.filter(opts[index][1]),lead=matches[0]
+    const matches=info.timed?.items??info.matches.filter(opts[index][1]),lead=matches[0]
     Array.from($('filter').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
-    $('neighbors').replaceChildren(elem('small','Explore a match · cosine similarity'))
+    $('neighbors').replaceChildren(elem('small',info.timed?'Films within '+info.timed.limit+' min · '+matches.length+' of '+info.timed.count:'Explore a match · cosine similarity'))
     for(const item of matches){
      const line=control('',()=>visit(item));line.className='row'
      const label=elem('span',item.title),sub=elem('em',meta(item))
-     if(item.mutual)sub.append(elem('b',' · Mutual'))
+     if(item.via)sub.append(elem('small','Via '+item.via.title))
+     else if(item.mutual)sub.append(elem('b',' · Mutual'))
      label.append(sub)
      const track=elem('span','');track.className='track';track.innerHTML='<i></i>'
      track.firstChild.style.width=(item.score*100)+'%'
      line.append(label,track,elem('strong',item.score.toFixed(3)))
      $('neighbors').append(line)
     }
-    $('neighbors').append(elem('p','A mutual match means each title ranks in the other’s top six. Filters only narrow these six results.'))
+    $('neighbors').append(elem('p',info.timed?'Direct matches first, followed by films one more step away. Each indirect score is the lower of its two similarity scores.':'A mutual match means each title ranks in the other’s top six. Filters only narrow these six results.'))
     card.replaceChildren()
-    if(!lead){card.append(elem('p','No neighbours in this group.'));return}
+    if(!lead){
+     card.append(elem('p',info.timed?'No films that short within two steps. Increase the time budget or try another title.':'No neighbours in this group.'))
+     return
+    }
     const stub=elem('section','');stub.className='stub'
     const detail=elem('div',meta(lead));detail.className='ticket'
     stub.append(elem('h2',lead.title),detail)
     const stats=elem('div',''),score=elem('b',lead.score.toFixed(3));score.className='big'
-    stats.append(elem('small','Cosine similarity'),score,elem('p','The model compares words and phrases in genres and descriptions. This score measures text overlap.'))
+    stats.append(elem('small',lead.via?'Two-step match':'Cosine similarity'),score,elem('p',lead.via?seed.title+' → '+lead.via.title+' ('+lead.via.first.toFixed(3)+') → '+lead.title+' ('+lead.via.second.toFixed(3)+').':'The model compares words and phrases in genres and descriptions. This score measures text overlap.'))
     const shared=elem('div','')
     shared.append(elem('small','Genres in common'),elem('p',lead.shared.join(' · ')||'No shared genre labels. The descriptions can still overlap.'))
     card.append(elem('small','Closest match in view'),stub,stats,shared,control('Explore '+lead.title,()=>visit(lead)))
    }
-   opts.forEach(([label,test],i)=>{
+   $('filter').style.display=info.timed?'none':''
+   if(!info.timed)opts.forEach(([label,test],i)=>{
      const n=info.matches.filter(test).length,b=control(label+' ('+n+')',()=>draw(i))
      b.disabled=!n;$('filter').append(b)
    })
+   $('minutes').onchange=()=>find(seed.title,String(seed.id),false)
    draw(0)
  }
  form.onsubmit=e=>{e.preventDefault();find(form.elements.q.value)}
  const initial=new URLSearchParams(location.search)
+ if(['60','90','120','150','180'].includes(initial.get('minutes'))) $('minutes').value=initial.get('minutes')
  form.elements.q.value=initial.get('q')?.slice(0,256)||'Sacred Games'
  find(form.elements.q.value,initial.get('id')||'')
 </script></html>

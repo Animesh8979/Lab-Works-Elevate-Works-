@@ -4,7 +4,29 @@ function normalize(value) {
   .replace(/[’'".!?¡¿:()\-–—]/g,'').replace(/\s+/g,' ').trim()
 }
 const keys = new WeakMap()
+// Prefer a direct recommendation. When none fit, examine one more edge from
+// each neighbour. Multiple paths to one title compete on their weaker edge.
+function runtimePicks(catalog,seed,direct,describe,limit) {
+ const seen=new Map(), first=new Set(direct.map(r=>r.id))
+ function consider(id,score,via=null){
+  if(id===seed.id || via && first.has(id))return
+  const row=describe(id)
+  const match=/^([1-9]\d{0,2}) min$/.exec(row.duration)
+  if(row.format!=='Movie' || !match || Number(match[1])>limit)return
+  const ranking=via ? Math.min(via.score,score) : score
+  const prev=seen.get(id)
+  if(prev && (prev.score>ranking || (prev.score===ranking && (prev.via?.id??-1)<=(via?.id??-1))))return
+  seen.set(id,{...row,minutes:Number(match[1]),score:ranking,
+   shared:row.genres.filter(g=>seed.genres.includes(g)),via:via?{title:via.title,id:via.id,first:via.score,second:score}:null})
+ }
+ for(const r of direct)consider(r.id,r.score)
+ for(const r of direct)for(const [id,score] of catalog[r.id][1])consider(id,score,r)
+ const ranked=[...seen.values()].sort((a,b)=>Number(!!a.via)-Number(!!b.via)||b.score-a.score||b.shared.length-a.shared.length||a.id-b.id)
+ return {limit,count:ranked.length,items:ranked.slice(0,6)}
+}
 export default function run(q,catalog){
+ const budget=q.get('minutes')||''
+ if(budget && !/^(?:60|90|120|150|180)$/.test(budget))throw Error('Select a supported runtime.')
  const term=(q.get('q')||'').trim()
  if(term.length>256)throw Error('Use up to 256 characters.')
  if(!term)throw Error('Type a title')
@@ -26,5 +48,6 @@ export default function run(q,catalog){
    return {...row,score,shared:row.genres.filter(g=>selected.genres.includes(g)),
     mutual:catalog[id][1].some(([other])=>other===selected.id)}
  }):[]
- return {results,total:ids.length,selected:selected?.title||null,seed:selected||null,matches}
+ const timed=selected && budget ? runtimePicks(catalog,selected,matches,describe,Number(budget)) : null
+ return {results,total:ids.length,selected:selected?.title||null,seed:selected||null,matches,timed}
 }

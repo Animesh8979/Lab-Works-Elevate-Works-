@@ -11,11 +11,10 @@ import pandas as pd
 from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
-try:
-    from nltk.stem import SnowballStemmer
-    _STEMMER = SnowballStemmer("english")
-except Exception:
-    _STEMMER = None
+from nltk.stem import SnowballStemmer
+
+# A different tokenizer would silently invalidate the published rankings.
+_STEMMER = SnowballStemmer("english")
 
 
 def clean_text(raw: Any) -> str:
@@ -23,9 +22,7 @@ def clean_text(raw: Any) -> str:
     txt = re.sub(r"\[.*?\]|https?://\S+|www\.\S+|<.*?>+", " ", txt)
     txt = txt.translate(str.maketrans("", "", string.punctuation))
     tokens = [w for w in txt.split() if w and w not in ENGLISH_STOP_WORDS and not any(ch.isdigit() for ch in w)]
-    if _STEMMER is not None:
-        tokens = [_STEMMER.stem(w) for w in tokens]
-    return " ".join(tokens)
+    return " ".join(_STEMMER.stem(w) for w in tokens)
 
 
 def load_netflix_catalog(csv_path: str | Path | None = None) -> pd.DataFrame:
