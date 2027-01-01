@@ -2,6 +2,19 @@
 
 **[Explore rankings](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+### Keep two editions distinct on another device
+
+Choose an edition, a second viewer’s title and a time budget, then hide a few films. A saved search contains only the selected catalogue IDs, time limit and up to 50 hidden IDs. Restore looks up the current display names and reruns the search. Free-text queries and browsing history stay out of the account record.
+
+Open [Saved work](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/#saved) on the hosted demo. Sign in with ChatGPT before starting. The public demo stays available to guests. Each signed-in visitor has one optional copy for this project. A stale edit from another tab cannot overwrite a newer save. You can download or delete your copy.
+
+The hosted application uses a [project-specific validator](workbench/checkpoint.mjs) and stores account-scoped data in D1. The local workbench runs without access to hosted identities or user records. To check a downloaded file offline, run the following commands from this repository. They check consistency, not authorship.
+
+```sh
+node --test workbench/checkpoint.test.mjs
+node workbench/check-save.mjs recommender-save.json
+```
+
 ### Which edition did the second viewer mean?
 
 [A Love So Beautiful](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Dangal&with=A+Love+So+Beautiful) appears twice in the catalogue. Choose the 2017 or 2020 edition before ranking shared picks. Catalogue IDs disambiguate titles even when the release years match.
