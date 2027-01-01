@@ -22,11 +22,22 @@ function runtimePicks(catalog,seed,direct,describe,limit) {
  for(const r of direct)consider(r.id,r.score)
  for(const r of direct)for(const [id,score] of catalog[r.id][1])consider(id,score,r)
  const ranked=[...seen.values()].sort((a,b)=>Number(!!a.via)-Number(!!b.via)||b.score-a.score||b.shared.length-a.shared.length||a.id-b.id)
- return {limit,count:ranked.length,items:ranked.slice(0,6)}
+ // Rank pairs before truncating the single-film view. Maximize the weaker
+ // match first, then the stronger match. IDs break exact ties deterministically.
+ const pairs=[]
+ for(let i=0;i<ranked.length;i++)for(let j=i+1;j<ranked.length;j++){
+   const a=ranked[i], b=ranked[j], minutes=a.minutes+b.minutes+10
+   if(minutes>limit || normalize(a.title)===normalize(b.title))continue
+   const common=a.genres.filter(g=>b.genres.includes(g))
+   pairs.push({first:a,second:b,minutes,common,low:Math.min(a.score,b.score),high:Math.max(a.score,b.score)})
+ }
+ pairs.sort((a,b)=>b.low-a.low||b.high-a.high||b.common.length-a.common.length||
+   a.first.id-b.first.id||a.second.id-b.second.id)
+ return {limit,count:ranked.length,items:ranked.slice(0,6),double:pairs.slice(0,3)}
 }
 export default function run(q,catalog){
  const budget=q.get('minutes')||''
- if(budget && !/^(?:60|90|120|150|180)$/.test(budget))throw Error('Select a supported runtime.')
+ if(budget && !/^(?:60|90|120|150|180|240)$/.test(budget))throw Error('Select a supported runtime.')
  const term=(q.get('q')||'').trim()
  if(term.length>256)throw Error('Use up to 256 characters.')
  if(!term)throw Error('Type a title')

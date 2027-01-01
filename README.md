@@ -2,6 +2,14 @@
 
 **[Explore rankings](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+## Two films before the evening ends
+
+[Give Roma three hours](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Roma&minutes=180). The first pairing takes 169 minutes including a ten-minute break. Change the time to see which pairs still fit.
+
+Choosing the strongest individual result first can leave too little time for a second film. The [search](workbench/engine.mjs) checks pairs across the full two-step neighbourhood before limiting the results. It ranks by the lower similarity to the starting title, then by the higher score, then shared genres. Scores reflect text overlap. They cannot predict enjoyment or current streaming availability.
+
+Run `node --test workbench/double.test.mjs` to check time limits, duplicate titles and a pairing that depends on a film outside the first six results.
+
 ## Explore the recommendation graph
 
 Search all 5,967 titles. The server returns six related titles per match from a precomputed TF-IDF index. The Python exporter builds it in blocks of 64 queries and checks three top scores against the single-query implementation. Regenerate the index when the catalog changes.

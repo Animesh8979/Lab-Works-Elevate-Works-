@@ -64,6 +64,12 @@ button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(
 #filter button[aria-pressed=true]{border-color:var(--ink);background:#ffb09d44}
 #filter button:disabled{opacity:.5;cursor:default}
 #results h2,#results p{overflow-wrap:anywhere}
+#results .doubleBill{border-bottom:1px dashed var(--tint);padding-bottom:22px;display:grid;gap:8px;overflow-wrap:anywhere;font-size:15px}
+#results .doubleBill button{font-weight:bold;text-align:left;line-height:1.35}
+#results .doubleBill p{margin:4px 0}
+.filmstrip{display:flex;gap:4px;margin:10px 0}
+.filmstrip span{background:var(--tint);color:var(--ink);padding:6px 0;font:600 13px monospace;text-align:center}
+.filmstrip span:nth-child(2){background:#fffcf14a}
 #results .stub{background:var(--tint);color:var(--ink);padding:18px;display:grid;gap:10px;position:relative}
 .stub .ticket{border-top:1px dashed;padding-top:12px;font:600 14px/1.4 monospace}
 #results button{width:auto;color:white;text-decoration:underline;text-underline-offset:5px;padding:4px 0;font-size:16px}
@@ -98,7 +104,7 @@ async function api(q,out){
 
  const form=document.createElement('form')
  form.className='tool'
- form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">Film up to 3 hours</option></select></label><div id="filter"></div><div id="neighbors"></div>'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">3 hours · try two films</option><option value="240">4 hours · try two films</option></select></label><div id="filter"></div><div id="neighbors"></div>'
  view.replaceChildren(form)
  const out=form.querySelector('[role=status]')
  const trail=[]
@@ -153,6 +159,32 @@ async function api(q,out){
     }
     $('neighbors').append(elem('p',info.timed?'Direct matches first, followed by films one more step away. Each indirect score is the lower of its two similarity scores.':'A mutual match means each title ranks in the other’s top six. Filters only narrow these six results.'))
     card.replaceChildren()
+    if(info.timed){
+      const pairs=info.timed.double
+      if(pairs.length){
+        const insert=elem('section','')
+        insert.className='doubleBill'
+        let spot=0
+        function displayPair(){
+          const {first,second,minutes,common,low}=pairs[spot]
+          const strip=elem('div','')
+          strip.className='filmstrip'
+          for(const [length,label] of [[first.minutes,'01'],[10,''],[second.minutes,'02']]){
+            const bit=elem('span',label);bit.style.flex=String(length);strip.append(bit)
+          }
+          insert.replaceChildren(elem('small','Double feature · '+minutes+' min'),strip,
+            control(first.title,()=>visit(first)),elem('div',meta(first)+' · '+first.score.toFixed(3)),
+            elem('small','10 min interval'),control(second.title,()=>visit(second)),
+            elem('div',meta(second)+' · '+second.score.toFixed(3)),
+            elem('p',(info.timed.limit-minutes)+' min spare'+(common.length?' · '+common.join(' / '):'')),
+            elem('p','Pairs rank by the weaker match to '+seed.title+' ('+low.toFixed(3)+'), then the stronger one.'))
+          if(pairs.length>1)insert.append(control('Next pair · '+(spot+1)+' of '+pairs.length,()=>{
+            spot=(spot+1)%pairs.length;displayPair();insert.lastChild.focus({preventScroll:true})
+          }))
+        }
+        displayPair();card.append(insert)
+      }else card.append(elem('p','Two films and a ten-minute interval won’t fit. Try a longer viewing time.'))
+    }
     if(!lead){
      card.append(elem('p',info.timed?'No films that short within two steps. Increase the time budget or try another title.':'No neighbours in this group.'))
      return
@@ -176,7 +208,7 @@ async function api(q,out){
  }
  form.onsubmit=e=>{e.preventDefault();find(form.elements.q.value)}
  const initial=new URLSearchParams(location.search)
- if(['60','90','120','150','180'].includes(initial.get('minutes'))) $('minutes').value=initial.get('minutes')
+ if(['60','90','120','150','180','240'].includes(initial.get('minutes'))) $('minutes').value=initial.get('minutes')
  form.elements.q.value=initial.get('q')?.slice(0,256)||'Sacred Games'
  find(form.elements.q.value,initial.get('id')||'')
 </script></html>
