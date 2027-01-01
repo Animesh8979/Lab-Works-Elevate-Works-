@@ -12,7 +12,7 @@ http.createServer((req,res)=>{
   if(url.pathname==='/api/recommender'){
     res.setHeader('Content-Type','application/json')
     try{
-      if(req.url.length>1024)throw Error('Request too long')
+      if(req.url.length>4096)throw Error('Request too long')
       return res.end(JSON.stringify(run(url.searchParams,catalog)))
     }catch(err){return res.writeHead(400).end(JSON.stringify({error:err.message}))}
   }

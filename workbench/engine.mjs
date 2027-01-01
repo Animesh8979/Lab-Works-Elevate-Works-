@@ -6,10 +6,10 @@ function normalize(value) {
 const keys = new WeakMap()
 // Prefer a direct recommendation. When none fit, examine one more edge from
 // each neighbour. Multiple paths to one title compete on their weaker edge.
-function runtimePicks(catalog,seed,direct,describe,limit,indexOnly=false) {
+function runtimePicks(catalog,seed,direct,describe,limit,indexOnly=false,skip=new Set()) {
  const seen=new Map(), first=new Set(direct.map(r=>r.id))
  function consider(id,score,via=null){
-  if(id===seed.id || via && first.has(id))return
+  if(skip.has(id)||id===seed.id || via && first.has(id))return
   const row=describe(id)
   const match=/^([1-9]\d{0,2}) min$/.exec(row.duration)
   if(row.format!=='Movie' || !match || Number(match[1])>limit)return
@@ -37,6 +37,12 @@ function runtimePicks(catalog,seed,direct,describe,limit,indexOnly=false) {
  return {limit,count:ranked.length,items:ranked.slice(0,6),double:pairs.slice(0,3)}
 }
 export default function run(q,catalog){
+ const allowed=['q','id','minutes','with','withId','skip']
+ if([...q.keys()].some(k=>!allowed.includes(k)||q.getAll(k).length!==1))throw Error('Unexpected or repeated filter.')
+ const raw=q.get('skip')||''
+ if(raw&&!/^(0|[1-9]\d{0,4})(,(0|[1-9]\d{0,4})){0,49}$/.test(raw))throw Error('Use up to 50 catalogue IDs.')
+ const skipped=raw?raw.split(',').map(Number):[],skip=new Set(skipped)
+ if(skip.size!==skipped.length||skipped.some(id=>id>=catalog.length))throw Error('Check the skipped titles.')
  const budget=q.get('minutes')||''
  if(budget && !/^(?:60|90|120|150|180|240)$/.test(budget))throw Error('Select a supported runtime.')
  const other=(q.get('with')||'').trim()
@@ -56,23 +62,30 @@ export default function run(q,catalog){
   return {id,title,format,year,duration,genres:genres.split(',').map(x=>x.trim()).filter(Boolean)}
  }
  const results=ids.sort((a,b)=>a[1]-b[1]).slice(0,12).map(([i])=>describe(i))
- const selected=results.find(x=>String(x.id)===q.get('id'))||results[0]
+ const chosen=q.get('id')
+ if(chosen&&!ids.some(([i])=>String(i)===chosen))throw Error('Title and ID do not match. Search again.')
+ const selected=chosen?describe(Number(chosen)):results[0]
+ if(chosen&&!results.some(x=>x.id===selected.id))results[results.length-1]=selected
  const matches=selected?catalog[selected.id][1].map(([id,score])=>{
    const row=describe(id)
    return {...row,score,shared:row.genres.filter(g=>selected.genres.includes(g)),
     mutual:catalog[id][1].some(([other])=>other===selected.id)}
  }):[]
- const timed=selected && budget ? runtimePicks(catalog,selected,matches,describe,Number(budget)) : null
+ const timed=selected && budget ? runtimePicks(catalog,selected,matches,describe,Number(budget),false,skip) : null
  let together=null
  if(other&&selected){
    const target=normalize(other)||other.toLowerCase()
-   const second=names.indexOf(target)
-   together={other:second<0?null:describe(second),same:second===selected.id,items:[],count:0}
+   const candidates=[]
+   names.forEach((name,i)=>{if(name===target)candidates.push(describe(i))})
+   const partner=q.get('withId')
+   if(partner&&!candidates.some(row=>String(row.id)===partner))throw Error('Select the second title again.')
+   const second=partner?Number(partner):candidates.length===1?candidates[0].id:-1
+   together={candidates,other:second<0?null:describe(second),same:second===selected.id,items:[],count:0}
    if(second>=0&&second!==selected.id){
      const direct=catalog[second][1].map(([id,score])=>({...describe(id),score}))
      const ceiling=Number(budget)||Infinity
-     const left=runtimePicks(catalog,selected,matches.filter(x=>x.id!==second),describe,ceiling,true)
-     const right=runtimePicks(catalog,together.other,direct.filter(x=>x.id!==selected.id),describe,ceiling,true)
+     const left=runtimePicks(catalog,selected,matches.filter(x=>x.id!==second),describe,ceiling,true,skip)
+     const right=runtimePicks(catalog,together.other,direct.filter(x=>x.id!==selected.id),describe,ceiling,true,skip)
      const choices=[]
      for(const [id,a] of left){
        const b=right.get(id)
@@ -86,5 +99,5 @@ export default function run(q,catalog){
      together.items=choices.slice(0,6)
    }
  }
- return {results,total:ids.length,selected:selected?.title||null,seed:selected||null,matches,timed,together}
+ return {results,total:ids.length,selected:selected?.title||null,seed:selected||null,matches:matches.filter(x=>!skip.has(x.id)),timed,together}
 }

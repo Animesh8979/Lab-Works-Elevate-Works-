@@ -88,6 +88,9 @@ button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(
 #storySeed{color:var(--ink);border:none;font-size:clamp(26px,3vw,40px);letter-spacing:-.04em;line-height:1.12;overflow-wrap:anywhere}
 @media(max-width:760px){footer{flex-wrap:wrap}#neighbors .row{grid-template-columns:minmax(0,1fr) 52px 42px;gap:6px}#neighbors .row span:first-child{font-size:16px}.tool{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+#skipped:not(:empty){margin:16px 0;padding:14px 0;border-block:1px solid currentColor}
+#skipped button,.omit{font-size:14px;padding:8px 12px;min-height:38px;margin:6px 6px 0 0;max-width:100%;white-space:normal}
+#pick select{width:100%;max-width:100%}.omit{text-decoration:underline;text-underline-offset:3px}
 </style>
 <header><div class="wrap"><nav><b>Elevate Labs</b><a href="https://animesh-shukla.dampchicory512.chatgpt.site/">Animesh Shukla</a></nav><div class="top"><div><small>Film & series discovery</small><div aria-hidden="true" class="signature"><svg viewBox="0 0 120 38" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="2.75"><path d="M3 3H116V35H3ZM3 9H116M3 29H116M37 9V29M80 9V29" pathLength="1" style="--lag:0s"/><path d="M54 14L65 19L54 24Z" pathLength="1" style="--lag:0.21s"/><path d="M12 6H20M27 6H35M42 6H50M57 6H65M72 6H80M87 6H95M102 6H110M12 32H20M27 32H35M42 32H50M57 32H65M72 32H80M87 32H95M102 32H110" pathLength="1" style="--lag:0.42s"/></svg></div><h1>What should play next?</h1></div><p>Pick a film or series. Follow six connections across 5,967 titles, see which genres overlap and find out if the match works both ways.</p></div></div></header>
 <main class="wrap"><figure id="controls"></figure><aside id="results" aria-live="polite"></aside></main>
@@ -104,7 +107,7 @@ async function api(q,out){
  const seq=++last
  out.textContent='Checking…'
  try{
- const res=await fetch('/api/recommender?'+q)
+ const res=await fetch('/api/recommender?'+q,{signal:AbortSignal.timeout(9000)})
  const json=await res.json()
  if(seq!==last)return
  if(!res.ok)throw Error(json.error)
@@ -114,18 +117,31 @@ async function api(q,out){
 
  const form=document.createElement('form')
  form.className='tool'
- form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><label>Second viewer’s favourite (optional)<input type="search" id="other" placeholder="Exact title, e.g. Mary Kom" maxlength="256"></label><button>Find titles</button><a href="?q=Dangal&amp;with=Mary+Kom&amp;minutes=120" style="text-decoration:underline;display:inline-block;padding:10px 0">Try Dangal with Mary Kom</a><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">3 hours · try two films</option><option value="240">4 hours · try two films</option></select></label><div id="filter"></div><div id="neighbors"></div>'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><label>Second viewer’s favourite (optional)<input type="search" id="other" placeholder="Exact title, e.g. Mary Kom" maxlength="256"></label><button>Find titles</button><a href="?q=Dangal&amp;with=Mary+Kom&amp;minutes=120" style="text-decoration:underline;display:inline-block;padding:10px 0">Try Dangal with Mary Kom</a><p role="status"></p><div id="pick"></div><div id="skipped"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">3 hours · try two films</option><option value="240">4 hours · try two films</option></select></label><div id="filter"></div><div id="neighbors"></div>'
  view.replaceChildren(form)
  const out=form.querySelector('[role=status]')
- const trail=[]
+ const trail=[],skipped=new Map()
+ let partnerId=new URLSearchParams(location.search).get('withId')||''
+ $('other').oninput=()=>{partnerId=''}
+ function skipButton(item,refresh){
+   const b=control('Already seen · '+item.title,()=>{
+    skipped.set(item.id,item.title);refresh()
+   })
+   b.disabled=skipped.size>=50;b.className='omit';return b
+ }
  function elem(tag,text){const n=document.createElement(tag);n.textContent=text;return n}
  function control(text,action){const b=elem('button',text);b.type='button';b.onclick=action;return b}
  const meta=item=>[item.format,item.year,item.duration].filter(Boolean).join(' · ')
  async function find(q,id='',remember=true){
    const other=$('other').value.trim()
-   const info=await api(new URLSearchParams({q,id,with:other,minutes:$('minutes').value}),out)
-   if(!info)return
    for(const name of ['pick','neighbors','filter','storySeed'])$(name).replaceChildren()
+   card.replaceChildren(elem('p','Finding matches…'))
+   const pending=last+1
+   const info=await api(new URLSearchParams({q,id,with:other,withId:partnerId,minutes:$('minutes').value,skip:[...skipped.keys()].join(',')}),out)
+   if(!info){
+    if(last===pending)card.replaceChildren(elem('h2','Search interrupted'),control('Retry',()=>find(q,id,false)))
+    return
+   }
    if(!info.seed){
      $('minutes').onchange=()=>find(form.elements.q.value)
      out.textContent='No matches. Try a shorter title.'
@@ -133,6 +149,13 @@ async function api(q,out){
      return
    }
    const seed=info.seed
+   const refresh=()=>find(seed.title,String(seed.id),false)
+   $('skipped').replaceChildren()
+   if(skipped.size){
+     $('skipped').append(elem('small',skipped.size+' hidden in this tab · select to restore'))
+     for(const [key,name] of skipped)$('skipped').append(control('↶ '+name,()=>{skipped.delete(key);refresh()}))
+     $('skipped').append(control('Restore all',()=>{skipped.clear();refresh()}))
+   }
    if(remember && trail.at(-1)?.id!==seed.id){trail.push(seed);if(trail.length>6)trail.shift()}
    const visit=x=>{form.elements.q.value=x.title;find(x.title,x.id)}
    $('trail').replaceChildren(...trail.slice(0,-1).map((x,i)=>control(x.title,()=>{trail.splice(i);visit(x)})))
@@ -142,14 +165,24 @@ async function api(q,out){
    if(info.results.length>1){
      const picker=document.createElement('select')
      picker.setAttribute('aria-label','Matching titles')
-     for(const x of info.results)picker.add(new Option(x.title+' · '+x.year,String(x.id)))
+     for(const x of info.results)picker.add(new Option(x.title+' · '+x.year+' · #'+x.id,String(x.id)))
      picker.value=String(seed.id)
      picker.onchange=()=>find(q,picker.value)
      $('pick').append(picker)
    }
+   if(info.together?.candidates.length>1){
+     const choice=document.createElement('select')
+     choice.setAttribute('aria-label','Second title edition')
+     choice.add(new Option('Choose the second title',''))
+     for(const x of info.together.candidates)choice.add(new Option(x.title+' · '+meta(x)+' · #'+x.id,x.id))
+     choice.value=partnerId
+     choice.onchange=()=>{partnerId=choice.value;refresh()}
+     $('pick').append(choice)
+   }
    const next=new URL(location.href)
    const params=new URLSearchParams({q:seed.title,id:seed.id})
    if(other)params.set('with',other)
+   if(other&&partnerId)params.set('withId',partnerId)
    if(info.timed)params.set('minutes',String(info.timed.limit))
    next.search=params
    history.replaceState(null,'',next)
@@ -159,9 +192,12 @@ async function api(q,out){
      const {other:partner,same,items,count}=info.together
      $('filter').style.display='none'
      $('neighbors').replaceChildren(control('Search with one title',()=>{
-       $('other').value='';find(seed.title,String(seed.id),false)
+       $('other').value='';partnerId='';find(seed.title,String(seed.id),false)
      }))
      card.replaceChildren(elem('small','A film for two'))
+     if(!partner&&info.together.candidates.length>1){
+       card.append(elem('h2','Which edition?'),elem('p','More than one title matches. Choose the second viewer’s edition in the search panel.'));return
+     }
      if(!partner||same||!items.length){
       card.append(elem('h2',!partner?'Second title missing':same?'Choose two different titles':'No shared films'),
         elem('p',!partner?'Use the full second title as listed in this catalogue.':same?'Try another viewer’s favourite.':
@@ -182,6 +218,7 @@ async function api(q,out){
         elem('small','Two paths to this film'),path(seed.title,x.viaLeft,x.left),
         path(partner.title,x.viaRight,x.right),
         elem('p','The lower of the two similarity scores decides the ranking. Neither viewer’s favourite can serve as a bridge for the other. Scores measure text overlap.'))
+       detail.append(skipButton(x,refresh))
        Array.from($('neighbors').querySelectorAll('.row')).forEach((b,i)=>b.setAttribute('aria-pressed',String(items[i].id===x.id)))
      }
      card.append(detail)
@@ -231,6 +268,7 @@ async function api(q,out){
             elem('div',meta(second)+' · '+second.score.toFixed(3)),
             elem('p',(info.timed.limit-minutes)+' min spare'+(common.length?' · '+common.join(' / '):'')),
             elem('p','Pairs rank by the weaker match to '+seed.title+' ('+low.toFixed(3)+'), then the stronger one.'))
+          insert.append(skipButton(first,refresh),skipButton(second,refresh))
           if(pairs.length>1)insert.append(control('Next pair · '+(spot+1)+' of '+pairs.length,()=>{
             spot=(spot+1)%pairs.length;displayPair();insert.lastChild.focus({preventScroll:true})
           }))
@@ -249,7 +287,7 @@ async function api(q,out){
     stats.append(elem('small',lead.via?'Two-step match':'Cosine similarity'),score,elem('p',lead.via?seed.title+' → '+lead.via.title+' ('+lead.via.first.toFixed(3)+') → '+lead.title+' ('+lead.via.second.toFixed(3)+').':'The model compares words and phrases in genres and descriptions. This score measures text overlap.'))
     const shared=elem('div','')
     shared.append(elem('small','Genres in common'),elem('p',lead.shared.join(' · ')||'No shared genre labels. The descriptions can still overlap.'))
-    card.append(elem('small','Closest match in view'),stub,stats,shared,control('Explore '+lead.title,()=>visit(lead)))
+    card.append(elem('small','Closest match in view'),stub,stats,shared,control('Explore '+lead.title,()=>visit(lead)),skipButton(lead,refresh))
    }
    $('filter').style.display=info.timed?'none':''
    if(!info.timed)opts.forEach(([label,test],i)=>{

@@ -2,6 +2,14 @@
 
 **[Explore rankings](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+### Which edition did the second viewer mean?
+
+[A Love So Beautiful](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Dangal&with=A+Love+So+Beautiful) appears twice in the catalogue. Choose the 2017 or 2020 edition before ranking shared picks. Catalogue IDs disambiguate titles even when the release years match.
+
+Mark a film as seen to exclude its ID before single-title, two-viewer and double-feature results are truncated. A hidden film can still explain a path to a different candidate. The tab keeps up to 50 exclusions and passes their IDs with search requests. Reloading clears the list.
+
+Generate the catalogue with `python build_neighbors.py` before running `node --test workbench/*.test.mjs`.
+
 ## What can two people watch together?
 
 [Start with Dangal and Mary Kom](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Dangal&with=Mary+Kom&minutes=120). At two hours the catalogue contains eight common films. Bayonet ranks first. The two paths pass through Ultras and Sparring.
