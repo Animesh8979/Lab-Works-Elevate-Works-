@@ -2,6 +2,14 @@
 
 **[Explore rankings](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/)** · [Standalone demo](demo.html) · [Portfolio](https://animesh-shukla.dampchicory512.chatgpt.site/)
 
+## What can two people watch together?
+
+[Start with Dangal and Mary Kom](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Dangal&with=Mary+Kom&minutes=120). At two hours the catalogue contains eight common films. Bayonet ranks first. The two paths pass through Ultras and Sparring.
+
+Each seed contributes its own direct and two-step neighbours. A viewer’s choice cannot be the other viewer’s bridge. That exclusion removed five weak candidates from this example. The [engine](workbench/engine.mjs) intersects film IDs before truncating the list, ranks by the weaker similarity, and resolves ties with the stronger score and a stable catalogue ID. Reversing the inputs keeps the same result order.
+
+Run `node --test workbench/shared.test.mjs`. The second title needs a full catalogue name. Punctuation and accents are normalized. Similarity reflects overlap in the source text, not audience ratings.
+
 ## Two films before the evening ends
 
 [Give Roma three hours](https://animesh-shukla.dampchicory512.chatgpt.site/recommender/?q=Roma&minutes=180). The first pairing takes 169 minutes including a ten-minute break. Change the time to see which pairs still fit.

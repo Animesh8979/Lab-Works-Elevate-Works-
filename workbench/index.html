@@ -52,6 +52,16 @@ button{transition:background .2s,box-shadow .2s,transform .18s}button:hover:not(
 #neighbors .row em{display:block;font:400 14px/1.45 Arial;margin-top:3px;color:#625252}
 #neighbors .row em b{font-weight:700;color:#862d3c}
 #neighbors .row:hover{padding-left:10px}
+#neighbors .row[aria-pressed=true]{background:#ffe5d7;padding-inline:8px}
+#neighbors>button+small{display:block;margin:20px 0 8px}
+#results .matchDetail{display:grid;gap:16px}
+#results .matchDetail h2{margin:0}
+#results .matchDetail p{margin:0}
+#results .pathway{padding:14px 0;border-block:1px dashed #ffa98b85}
+#results .pathway+.pathway{border-top:none;padding-top:0}
+#results .pathway b{color:#ffc4ad;display:block;font-size:18px;letter-spacing:-.02em}
+#results .pathway i{display:block;height:7px;background:var(--tint);margin-top:10px}
+#results .pathway>div{background:#ffffff24}
 #trail{display:flex;gap:8px;flex-wrap:wrap}
 #trail button,#trail button:hover{width:auto;font:600 14px/1.4 Arial;padding:6px 10px;border:1px solid #72324044;background:none;color:var(--ink)}
 #trail button:hover{background:var(--tint)}
@@ -104,7 +114,7 @@ async function api(q,out){
 
  const form=document.createElement('form')
  form.className='tool'
- form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><button>Find titles</button><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">3 hours · try two films</option><option value="240">4 hours · try two films</option></select></label><div id="filter"></div><div id="neighbors"></div>'
+ form.innerHTML='<label>Search all 5,967 catalog titles<input type="search" name="q" value="Sacred Games" maxlength="256" required></label><label>Second viewer’s favourite (optional)<input type="search" id="other" placeholder="Exact title, e.g. Mary Kom" maxlength="256"></label><button>Find titles</button><a href="?q=Dangal&amp;with=Mary+Kom&amp;minutes=120" style="text-decoration:underline;display:inline-block;padding:10px 0">Try Dangal with Mary Kom</a><p role="status"></p><div id="pick"></div><div id="trail"></div><h2 id="storySeed"></h2><label id="runtime">Viewing time<select id="minutes"><option value="">Any length</option><option value="60">Film up to 60 min</option><option value="90">Film up to 90 min</option><option value="120">Film up to 2 hours</option><option value="150">Film up to 2½ hours</option><option value="180">3 hours · try two films</option><option value="240">4 hours · try two films</option></select></label><div id="filter"></div><div id="neighbors"></div>'
  view.replaceChildren(form)
  const out=form.querySelector('[role=status]')
  const trail=[]
@@ -112,7 +122,8 @@ async function api(q,out){
  function control(text,action){const b=elem('button',text);b.type='button';b.onclick=action;return b}
  const meta=item=>[item.format,item.year,item.duration].filter(Boolean).join(' · ')
  async function find(q,id='',remember=true){
-   const info=await api(new URLSearchParams({q,id,minutes:$('minutes').value}),out)
+   const other=$('other').value.trim()
+   const info=await api(new URLSearchParams({q,id,with:other,minutes:$('minutes').value}),out)
    if(!info)return
    for(const name of ['pick','neighbors','filter','storySeed'])$(name).replaceChildren()
    if(!info.seed){
@@ -138,11 +149,53 @@ async function api(q,out){
    }
    const next=new URL(location.href)
    const params=new URLSearchParams({q:seed.title,id:seed.id})
+   if(other)params.set('with',other)
    if(info.timed)params.set('minutes',String(info.timed.limit))
    next.search=params
    history.replaceState(null,'',next)
    const opts=[['All',()=>true],['Films',x=>x.format==='Movie'],['Series',x=>x.format==='TV Show'],['Mutual',x=>x.mutual]]
    function draw(index){
+    if(info.together){
+     const {other:partner,same,items,count}=info.together
+     $('filter').style.display='none'
+     $('neighbors').replaceChildren(control('Search with one title',()=>{
+       $('other').value='';find(seed.title,String(seed.id),false)
+     }))
+     card.replaceChildren(elem('small','A film for two'))
+     if(!partner||same||!items.length){
+      card.append(elem('h2',!partner?'Second title missing':same?'Choose two different titles':'No shared films'),
+        elem('p',!partner?'Use the full second title as listed in this catalogue.':same?'Try another viewer’s favourite.':
+        'No film fits both searches within two steps. Try more time or another pair.'))
+      return
+     }
+     const detail=elem('div','')
+     function show(x){
+       detail.className='matchDetail'
+       const path=(name,via,score)=>{
+        const section=elem('div','');section.className='pathway'
+        const line=elem('div',''),bar=elem('i','')
+        bar.style.width=(100*score)+'%';line.append(bar)
+        section.append(elem('b',name+' · '+score.toFixed(3)),elem('p',via?'Through '+via:'Direct match'),line)
+        return section
+       }
+       detail.replaceChildren(elem('h2',x.title),elem('p',meta(x)),
+        elem('small','Two paths to this film'),path(seed.title,x.viaLeft,x.left),
+        path(partner.title,x.viaRight,x.right),
+        elem('p','The lower of the two similarity scores decides the ranking. Neither viewer’s favourite can serve as a bridge for the other. Scores measure text overlap.'))
+       Array.from($('neighbors').querySelectorAll('.row')).forEach((b,i)=>b.setAttribute('aria-pressed',String(items[i].id===x.id)))
+     }
+     card.append(detail)
+     $('neighbors').append(elem('small',items.length+' of '+count+' common films · '+partner.title))
+     for(const x of items){
+       const b=control('',()=>show(x));b.className='row'
+       const name=elem('span',x.title)
+       name.append(elem('em',x.duration))
+       const track=elem('span','');track.className='track'
+       const mark=elem('i','');mark.style.width=(100*x.weaker)+'%';track.append(mark)
+       b.append(name,track,elem('b',x.weaker.toFixed(3)));$('neighbors').append(b)
+     }
+     show(items[0]);return
+    }
     const matches=info.timed?.items??info.matches.filter(opts[index][1]),lead=matches[0]
     Array.from($('filter').children).forEach((el,i)=>el.setAttribute('aria-pressed',String(i===index)))
     $('neighbors').replaceChildren(elem('small',info.timed?'Films within '+info.timed.limit+' min · '+matches.length+' of '+info.timed.count:'Explore a match · cosine similarity'))
@@ -208,6 +261,7 @@ async function api(q,out){
  }
  form.onsubmit=e=>{e.preventDefault();find(form.elements.q.value)}
  const initial=new URLSearchParams(location.search)
+ $('other').value=(initial.get('with')||'').slice(0,256)
  if(['60','90','120','150','180','240'].includes(initial.get('minutes'))) $('minutes').value=initial.get('minutes')
  form.elements.q.value=initial.get('q')?.slice(0,256)||'Sacred Games'
  find(form.elements.q.value,initial.get('id')||'')

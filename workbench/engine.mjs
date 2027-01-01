@@ -6,7 +6,7 @@ function normalize(value) {
 const keys = new WeakMap()
 // Prefer a direct recommendation. When none fit, examine one more edge from
 // each neighbour. Multiple paths to one title compete on their weaker edge.
-function runtimePicks(catalog,seed,direct,describe,limit) {
+function runtimePicks(catalog,seed,direct,describe,limit,indexOnly=false) {
  const seen=new Map(), first=new Set(direct.map(r=>r.id))
  function consider(id,score,via=null){
   if(id===seed.id || via && first.has(id))return
@@ -21,6 +21,7 @@ function runtimePicks(catalog,seed,direct,describe,limit) {
  }
  for(const r of direct)consider(r.id,r.score)
  for(const r of direct)for(const [id,score] of catalog[r.id][1])consider(id,score,r)
+ if(indexOnly)return seen
  const ranked=[...seen.values()].sort((a,b)=>Number(!!a.via)-Number(!!b.via)||b.score-a.score||b.shared.length-a.shared.length||a.id-b.id)
  // Rank pairs before truncating the single-film view. Maximize the weaker
  // match first, then the stronger match. IDs break exact ties deterministically.
@@ -38,6 +39,8 @@ function runtimePicks(catalog,seed,direct,describe,limit) {
 export default function run(q,catalog){
  const budget=q.get('minutes')||''
  if(budget && !/^(?:60|90|120|150|180|240)$/.test(budget))throw Error('Select a supported runtime.')
+ const other=(q.get('with')||'').trim()
+ if(other.length>256)throw Error('Use up to 256 characters per title.')
  const term=(q.get('q')||'').trim()
  if(term.length>256)throw Error('Use up to 256 characters.')
  if(!term)throw Error('Type a title')
@@ -60,5 +63,28 @@ export default function run(q,catalog){
     mutual:catalog[id][1].some(([other])=>other===selected.id)}
  }):[]
  const timed=selected && budget ? runtimePicks(catalog,selected,matches,describe,Number(budget)) : null
- return {results,total:ids.length,selected:selected?.title||null,seed:selected||null,matches,timed}
+ let together=null
+ if(other&&selected){
+   const target=normalize(other)||other.toLowerCase()
+   const second=names.indexOf(target)
+   together={other:second<0?null:describe(second),same:second===selected.id,items:[],count:0}
+   if(second>=0&&second!==selected.id){
+     const direct=catalog[second][1].map(([id,score])=>({...describe(id),score}))
+     const ceiling=Number(budget)||Infinity
+     const left=runtimePicks(catalog,selected,matches.filter(x=>x.id!==second),describe,ceiling,true)
+     const right=runtimePicks(catalog,together.other,direct.filter(x=>x.id!==selected.id),describe,ceiling,true)
+     const choices=[]
+     for(const [id,a] of left){
+       const b=right.get(id)
+       if(!b||id===second||id===selected.id)continue
+       choices.push({...describe(id),left:a.score,right:b.score,
+         viaLeft:a.via?.title||null,viaRight:b.via?.title||null,
+         weaker:Math.min(a.score,b.score),stronger:Math.max(a.score,b.score)})
+     }
+     choices.sort((a,b)=>b.weaker-a.weaker||b.stronger-a.stronger||a.id-b.id)
+     together.count=choices.length
+     together.items=choices.slice(0,6)
+   }
+ }
+ return {results,total:ids.length,selected:selected?.title||null,seed:selected||null,matches,timed,together}
 }
